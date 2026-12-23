@@ -13,6 +13,7 @@ def main():
 
     app = QApplication(sys.argv)
     app.setApplicationName("Vajra Bi-Bootin")
+    app.setDesktopFileName("vajra-bi-bootin")
     app.setStyle("Fusion")
     window = MainWindow()
     app.setWindowIcon(window.windowIcon())

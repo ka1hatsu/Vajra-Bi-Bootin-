@@ -33,7 +33,7 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends libegl1 libgl1 libxkbcommon0
+          sudo apt-get install -y --no-install-recommends libegl1 libgl1 libxkbcommon0 desktop-file-utils
           python -m pip install --upgrade pip
           python -m pip install -r requirements.txt pytest
 
@@ -42,3 +42,21 @@ jobs:
 
       - name: Run test suite
         run: python -m pytest tests/ -q
+
+      - name: Check Linux installation and launcher
+        env:
+          XDG_DATA_HOME: ${{ runner.temp }}/Vajra test
+        run: |
+          bash install.sh
+          desktop-file-validate "$XDG_DATA_HOME/applications/vajra-bi-bootin.desktop"
+          cd "$XDG_DATA_HOME/vajra-bi-bootin/app"
+          ../venv/bin/python - <<'PY'
+          from main import QApplication, MainWindow
+          app = QApplication([])
+          window = MainWindow()
+          window.show()
+          app.processEvents()
+          assert window.isVisible()
+          assert not window.windowIcon().isNull()
+          window.close()
+          PY

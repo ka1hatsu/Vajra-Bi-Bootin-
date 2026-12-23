@@ -6,18 +6,19 @@ Vajra writes ISO and IMG files to USB drives. It can also recommend a Linux dist
 
 ![Vajra Bi-Bootin with a USB drive and Linux Mint ISO selected](docs/images/classic-dialog.png)
 
-## Run on Linux
+## Install on Linux
 
-Use Python 3.10–3.12. USB writing needs `lsblk`, `findmnt` and `pkexec`. Vajra uses `udisksctl` to unmount drives.
+Run this once in a terminal as your usual user.
 
 ```bash
-git clone https://github.com/ka1hatsu/Vajra-Bi-Bootin-.git
-cd Vajra-Bi-Bootin-
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
-python main.py
+curl -fsSL https://raw.githubusercontent.com/ka1hatsu/Vajra-Bi-Bootin-/main/install.sh | bash
 ```
+
+Open **Vajra Bi-Bootin** from your applications menu. Run the same command to update it.
+
+If you already cloned the repo, run `bash install.sh` in its folder.
+
+On Debian and Ubuntu, the installer offers to install missing system packages. On other distributions, install Python 3.10 through 3.14 with `venv`, Qt 6 runtime libraries, `lsblk`, `findmnt`, `pkexec` and `udisksctl` first.
 
 ## Make a bootable USB
 
