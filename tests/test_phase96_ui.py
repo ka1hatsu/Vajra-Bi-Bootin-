@@ -10,12 +10,21 @@ def test_compact_writer_is_the_start_screen(window):
     assert isinstance(window, QDialog)
     assert window.width() <= 460 and window.height() > window.width()
     assert window.windowTitle() == "Vajra Bi-Bootin"
-    assert Path("vajra/assets/vajra_logo.png").is_file()
-    assert not window.windowIcon().isNull()
     assert window.image.isVisible() and window.combo.isVisible()
     assert window.image.isReadOnly()
     assert not window.write.isEnabled()
     assert window.findChild(QScrollArea).horizontalScrollBar().maximum() == 0
+
+
+def test_classic_icon_scales_from_title_bar_to_launcher(window):
+    assert Path("vajra/assets/vajra-classic.png").is_file()
+    icon = window.windowIcon()
+    assert {16, 24, 32, 48, 256} <= {size.width() for size in icon.availableSizes()}
+    for size in (16, 32, 256):
+        image = icon.pixmap(size, size).toImage()
+        assert image.width() >= size
+        assert image.pixelColor(0, 0).alpha() == 0
+        assert image.pixelColor(image.width() // 2, image.height() // 2).alpha() > 240
 
 
 def test_menu_actions(window):

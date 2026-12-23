@@ -133,7 +133,11 @@ class MainWindow(FlashDialog):
     def __init__(self):
         super().__init__()
         self.setWindowTitle("Vajra Bi-Bootin")
-        self.setWindowIcon(QIcon(str(Path(__file__).resolve().parents[1] / "assets" / "vajra_logo.png")))
+        assets = Path(__file__).resolve().parents[1] / "assets"
+        icon = QIcon(str(assets / "vajra-classic.ico"))
+        if not icon.availableSizes():
+            icon = QIcon(str(assets / "vajra-classic.png"))
+        self.setWindowIcon(icon)
         self.download_flow = RecommendationDownloadFlow(self, self.downloaded_image_ready)
         self.reports.clicked.connect(self.open_operation_reports)
         self.reports.show()
