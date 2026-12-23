@@ -47,6 +47,6 @@ class DownloadDialog(QDialog):
     def on_complete(self,path,digest):
         self.finish_ui(); self.progress.setValue(100); self.status.setText(f"Complete: {path}\nSHA-256: {digest}")
     def on_failed(self,message):
-        self.finish_ui(); QMessageBox.critical(self,"Download failed",message); self.status.setText("Failed. .part file kept for resume.")
+        self.finish_ui(); QMessageBox.critical(self,"Download failed",message); self.status.setText("Download failed. Check the URL and destination, then retry.")
     def on_cancelled(self):
-        self.finish_ui(); self.status.setText("Cancelled. .part file kept for resume.")
+        self.finish_ui(); self.status.setText("Cancelled. A trusted checksum is required to resume.")

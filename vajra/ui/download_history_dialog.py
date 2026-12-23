@@ -73,7 +73,7 @@ class DownloadHistoryDialog(QDialog):
             actions.addWidget(remove)
             if record.resumable:
                 resume=QPushButton("Resume")
-                resume.setToolTip("Resume is available from the distro download flow.")
+                resume.setToolTip("Continue the same image after checking its official checksum.")
                 resume.clicked.connect(
                     lambda checked=False, r=record: self.request_resume(r)
                 )

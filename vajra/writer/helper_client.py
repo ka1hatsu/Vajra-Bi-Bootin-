@@ -52,9 +52,11 @@ class HelperClient(QObject):
         return self.process.state() != QProcess.NotRunning
 
     def on_process_error(self, _error):
-        # QProcess may emit errorOccurred and then finished. Store the error and
-        # let finished() produce exactly one terminal signal.
         self.process_error = self.process.errorString()
+        # A failed launch has no finished signal. Other errors are followed
+        # by finished, which also drains the last messages from the helper.
+        if _error == QProcess.FailedToStart:
+            self.finished(-1, QProcess.CrashExit)
 
     def _handle_line(self, line):
         try:
@@ -62,9 +64,14 @@ class HelperClient(QObject):
         except (TypeError, ValueError, json.JSONDecodeError):
             return
 
+        if not isinstance(event, dict) or self.terminal_event:
+            return
         kind = event.get("event")
         if kind == "progress":
-            value = max(0, min(100, int(event.get("value", 0))))
+            try:
+                value = max(0, min(100, int(event.get("value", 0))))
+            except (TypeError, ValueError, OverflowError):
+                return
             self.progress.emit(value)
         elif kind == "stage":
             self.stage.emit(str(event.get("message", "")))

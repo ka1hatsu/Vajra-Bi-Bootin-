@@ -1,10 +1,12 @@
 from pathlib import Path
+from time import monotonic
 from vajra.downloads.history import DownloadHistory, DownloadRecord
 
 
 class DownloadSession:
     def __init__(self,distro_id,image,destination,history=None):
         self.history=history or DownloadHistory()
+        self.last_save = None
         self.record=DownloadRecord(
             distro_id=distro_id,
             distro=image.distro,
@@ -22,7 +24,12 @@ class DownloadSession:
         self.record.state="downloading"
         self.record.bytes_downloaded=int(done)
         self.record.total_bytes=int(total or 0)
-        self.history.upsert(self.record)
+        # Progress arrives for each chunk. Avoid rewriting the history
+        # file thousands of times on the GUI thread for one ISO.
+        now = monotonic()
+        if self.last_save is None or now - self.last_save >= 1:
+            self.history.upsert(self.record)
+            self.last_save = now
 
     def cancelled(self):
         self.record.state="cancelled"

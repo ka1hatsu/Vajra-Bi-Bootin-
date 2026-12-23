@@ -37,7 +37,11 @@ class DownloadRecord:
 
     @property
     def resumable(self):
-        return self.state in {"downloading","cancelled","failed"} and Path(self.path+".part").exists()
+        return (
+            self.state in {"downloading", "cancelled", "failed"}
+            and len(self.expected_sha256) == 64
+            and Path(self.path + ".part").is_file()
+        )
 
 
 class DownloadHistory:

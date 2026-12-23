@@ -6,7 +6,7 @@ class BackendUnavailable(RuntimeError):
 def required_tools(plan):
     if plan.mode == "raw":
         return ()
-    tools = ["lsblk", "mount", "umount", "7z", "mkfs.fat"]
+    tools = ["lsblk", "mount", "umount", "7z", "mkfs.fat", "partprobe", "sync"]
     tools.append("sgdisk" if plan.partition_scheme == "GPT" else "sfdisk")
     return tuple(tools)
 

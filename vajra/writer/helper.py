@@ -9,7 +9,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from vajra.writer.devices import list_storage_devices
 from vajra.writer.flash import write_image, FlashCancelled
-from vajra.writer.unmount import unmount_partitions
+from vajra.writer.unmount import UnmountError, unmount_partitions
+from vajra.writer.preflight import PreflightError, ensure_image_fits
 from vajra.writer.verify import verify_written_image, VerificationCancelled
 from types import SimpleNamespace
 from vajra.boot.prepared_helper import prepare_fat32_media, PreparedMediaError
@@ -50,9 +51,21 @@ def main():
     if os.geteuid()!=0:fail("Helper must run as root.")
     if not os.path.isfile(a.image):fail("Image file does not exist.")
     d=find(a.device); validate_target(d, a.serial, a.size)
-    if os.path.getsize(a.image)>d["size_bytes"]:fail("Image is larger than target.")
-    emit("stage",message="Unmounting target partitions..."); unmount_partitions(d)
-    d=find(a.device); validate_target(d, a.serial, a.size)
+    try:
+        ensure_image_fits(a.image, d)
+        if cancel_requested():
+            raise SystemExit(130)
+        emit("stage", message="Unmounting target partitions...")
+        unmount_partitions(d)
+        d = find(a.device)
+        validate_target(d, a.serial, a.size)
+        if d["mountpoints"]:
+            fail("The target is still mounted. Close any open files and try again.")
+        ensure_image_fits(a.image, d)
+    except (PreflightError, UnmountError, OSError) as exc:
+        fail(str(exc))
+    if cancel_requested():
+        raise SystemExit(130)
     if a.mode == "prepared_fat32":
         plan = SimpleNamespace(
             partition_scheme=a.scheme,

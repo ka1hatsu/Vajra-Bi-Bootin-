@@ -22,6 +22,12 @@ def _linux_root_parent():
         return None
 
 
+def _device_tree(node):
+    yield node
+    for child in node.get("children") or []:
+        yield from _device_tree(child)
+
+
 def _linux_devices():
     command = [
         "lsblk", "-J", "-b", "-o",
@@ -43,21 +49,19 @@ def _linux_devices():
         transport = (item.get("tran") or "").lower()
         removable_flag = bool(item.get("rm"))
         is_usb = transport == "usb"
-        is_system = name == root_parent
-
         mountpoints = []
         mounted_children = []
-        for child in item.get("children", []) or []:
-            child_mounts = [m for m in child.get("mountpoints", []) or [] if m]
-            mountpoints.extend(child_mounts)
-            if child.get("path") and child_mounts:
-                mounted_children.append({
-                    "path": child["path"],
-                    "mountpoints": child_mounts,
-                })
-        for mount in item.get("mountpoints", []) or []:
-            if mount:
-                mountpoints.append(mount)
+        is_system = False
+        for node in _device_tree(item):
+            mounts = [m for m in node.get("mountpoints") or [] if m]
+            mountpoints.extend(mounts)
+            if root_parent and node.get("name") == root_parent:
+                is_system = True
+            if any(m in {"/", "/boot", "/boot/efi", "/usr", "/var", "/home", "[SWAP]"}
+                   for m in mounts):
+                is_system = True
+            if node.get("path") and mounts:
+                mounted_children.append({"path": node["path"], "mountpoints": mounts})
 
         devices.append({
             "name": name,
@@ -83,7 +87,7 @@ def list_storage_devices():
     if system == "Linux":
         return _linux_devices()
     raise DeviceDetectionError(
-        f"Phase 4 device detection currently supports Linux only; detected {system}."
+        f"USB device detection supports Linux only. Current platform: {system}."
     )
 
 

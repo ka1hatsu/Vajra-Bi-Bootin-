@@ -7,7 +7,8 @@ import psutil
 def _run(command):
     try:
         return subprocess.check_output(
-            command, stderr=subprocess.DEVNULL, text=True
+            command, stderr=subprocess.DEVNULL, text=True, timeout=10,
+            creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0),
         ).strip()
     except Exception:
         return None

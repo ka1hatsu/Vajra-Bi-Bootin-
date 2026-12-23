@@ -25,7 +25,7 @@ Use **Linux → Scan My PC** for hardware recommendations and **Linux → Choose
 - Filters out distributions that do not match the detected architecture.
 - Ranks compatible Linux distributions and explains the recommendation.
 - Resolves current ISO releases from supported official sources.
-- Downloads large images with progress reporting, cancellation and resume support.
+- Downloads large images with progress reporting and cancellation. Resume requires a matching trusted SHA-256 and server support for byte ranges. Without a trusted checksum, a retry starts from the beginning.
 - Verifies downloaded images with SHA-256 when a trusted checksum is available.
 - Keeps download history so completed images can be reused.
 - Detects eligible removable USB devices and blocks system disks and read-only targets.

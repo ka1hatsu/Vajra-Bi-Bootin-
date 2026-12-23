@@ -9,6 +9,8 @@ class ManagedCommandError(RuntimeError):
 
 
 def run_managed(cmd, input_text=None, cancel_check=None, poll_interval=0.1):
+    if cancel_check and cancel_check():
+        raise ManagedCommandError("Operation cancelled.")
     # Long-running tools such as 7z can produce more output than an OS pipe can
     # hold. Spool output to temporary files so the child can never block waiting
     # for this polling loop to drain stdout or stderr.

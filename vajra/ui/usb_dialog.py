@@ -48,9 +48,11 @@ class UsbDeviceDialog(QDialog):
         try:
             devices = list_storage_devices()
         except DeviceDetectionError as exc:
-            QMessageBox.critical(self, "Detection failed", str(exc))
+            self.details.setText(str(exc))
+            self.select_button.setEnabled(False)
             return
 
+        self.select_button.setEnabled(bool(devices))
         for device in devices:
             state = "ELIGIBLE USB" if device["eligible"] else "BLOCKED"
             label = (

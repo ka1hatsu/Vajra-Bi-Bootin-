@@ -7,6 +7,7 @@ from vajra.sources.registry import get_official_fallback
 from vajra.downloader.worker import DownloadWorker
 from vajra.verification.policy import evaluate_download_verification
 from vajra.downloads.session import DownloadSession
+from vajra.downloads.history import DownloadHistory
 
 from vajra.ui.dialog_theme import DIALOG_STYLE
 
@@ -41,6 +42,23 @@ class ResolvedDownloadDialog(QDialog):
     def resolved(self,images):
         self.progress.setRange(0,100); self.progress.setValue(0); self.images=list(images); self.combo.clear()
         self.cancel.setEnabled(True)
+        if self.resume_destination:
+            record = DownloadHistory().get(self.distro_id, self.resume_destination)
+            matches = [
+                image for image in self.images
+                if record and record.expected_sha256 and image.sha256
+                and image.sha256.lower() == record.expected_sha256.lower()
+                and image.filename == record.filename
+            ]
+            if not matches:
+                self.images = []
+                self.status.setText(
+                    "The original image is no longer available with the same checksum. "
+                    "Start a new download and choose a different file."
+                )
+                self.cancel.setText("Close")
+                return
+            self.images = matches
         for image in self.images:
             self.combo.addItem(image.filename)
         if not self.images:
@@ -110,10 +128,21 @@ class ResolvedDownloadDialog(QDialog):
         if not image:return
         if self.resume_destination:
             destination=self.resume_destination
+            if Path(destination).exists():
+                answer = QMessageBox.warning(
+                    self, "Replace existing file?",
+                    f"A file already exists at {destination}. Replace it after verification?",
+                    QMessageBox.Yes | QMessageBox.No, QMessageBox.No,
+                )
+                if answer != QMessageBox.Yes:
+                    return
             self.resume_destination=None
         else:
             destination,_=QFileDialog.getSaveFileName(self,"Save ISO",str(Path.home()/"Downloads"/image.filename),"ISO images (*.iso);;All files (*)")
             if not destination:return
+        if Path(destination).suffix.lower() not in (".iso", ".img"):
+            QMessageBox.warning(self, "Invalid filename", "Save the image as an ISO or IMG file.")
+            return
         self.download_session=DownloadSession(self.distro_id,image,destination)
         self.worker=DownloadWorker(image.image_url,destination,image.sha256 or None,self)
         self.worker.progress.connect(self.on_progress); self.worker.completed.connect(self.on_complete)
@@ -139,6 +168,9 @@ class ResolvedDownloadDialog(QDialog):
         decision = evaluate_download_verification(expected, digest)
 
         if not decision.can_flash:
+            if self.download_session:
+                self.download_session.completed(path, digest, False)
+            self.workflow_state = "untrusted"
             self.status.setText(
                 f"Verification state: {decision.state}\n{decision.message}\n\n"
                 f"Downloaded file: {path}\n"
@@ -165,7 +197,7 @@ class ResolvedDownloadDialog(QDialog):
     def on_failed(self,message):
         if self.download_session:
             self.download_session.failed()
-        self.set_workflow_state("failed","Download failed; .part file kept for resume. Retry will resume when supported.")
+        self.set_workflow_state("failed", "Download failed. Retry to continue when supported.")
         QMessageBox.critical(self,"Download failed",message)
 
     def on_cancelled(self):

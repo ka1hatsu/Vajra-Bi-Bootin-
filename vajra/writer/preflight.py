@@ -39,7 +39,13 @@ def unmount_target(device):
 
 
 def ensure_image_fits(image_path, device):
-    image_size = Path(image_path).stat().st_size
+    image = Path(image_path).resolve()
+    for mount in device.get("mountpoints", []):
+        if Path(mount).is_absolute() and image.is_relative_to(Path(mount).resolve()):
+            raise PreflightError("The source image is on the selected USB. Copy it to another drive first.")
+    image_size = image.stat().st_size
+    if image_size == 0:
+        raise PreflightError("The selected image is empty.")
     if image_size > device["size_bytes"]:
         raise PreflightError("Image is larger than the selected target.")
     return image_size
