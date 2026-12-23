@@ -13,17 +13,16 @@ class DistroBrowser(QDialog):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setWindowTitle("Choose Linux Manually")
-        self.resize(760, 560)
+        self.resize(436, 530)
         self.distros = load_distros()
 
         layout = QVBoxLayout(self)
         title = QLabel("Choose Linux Manually")
-        title.setStyleSheet("font-size: 24px; font-weight: 700;")
+        title.setObjectName("dialogTitle")
         layout.addWidget(title)
 
         subtitle = QLabel(
-            "Search the catalog, open the official download page, or paste a direct ISO URL "
-            "into the Download Center. AI recommendations are optional."
+            "Search by distribution, desktop or category."
         )
         subtitle.setWordWrap(True)
         layout.addWidget(subtitle)
@@ -42,8 +41,8 @@ class DistroBrowser(QDialog):
         layout.addWidget(self.details)
 
         row = QHBoxLayout()
-        self.official = QPushButton("Open Official Download Page")
-        self.download = QPushButton("Open Download Center")
+        self.official = QPushButton("Official Website")
+        self.download = QPushButton("Direct URL...")
         self.official.clicked.connect(self.open_official)
         self.download.clicked.connect(self.open_downloader)
         row.addWidget(self.official)

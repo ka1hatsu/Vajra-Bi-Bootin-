@@ -10,16 +10,22 @@ def human_bytes(v):
 
 class DownloadDialog(QDialog):
     def __init__(self,parent=None,url="",sha256=""):
-        super().__init__(parent); self.setWindowTitle("Vajra Download Manager"); self.resize(620,300); self.worker=None
+        super().__init__(parent); self.setWindowTitle("Vajra Download Manager"); self.resize(436,300); self.worker=None
         l=QVBoxLayout(self); f=QFormLayout()
         self.url=QLineEdit(url); self.destination=QLineEdit(); self.sha256=QLineEdit(sha256)
         self.sha256.setPlaceholderText("Optional SHA-256 checksum")
         browse=QPushButton("Choose destination"); browse.clicked.connect(self.choose_destination)
         f.addRow("ISO URL",self.url); f.addRow("Save as",self.destination); f.addRow("",browse); f.addRow("SHA-256",self.sha256); l.addLayout(f)
-        self.progress=QProgressBar(); self.status=QLabel("Ready"); l.addWidget(self.progress); l.addWidget(self.status)
+        self.progress=QProgressBar(); self.status=QLabel("Ready"); self.status.setWordWrap(True); l.addWidget(self.progress); l.addWidget(self.status)
         row=QHBoxLayout(); self.start_button=QPushButton("Download"); self.cancel_button=QPushButton("Cancel"); self.cancel_button.setEnabled(False)
         self.start_button.clicked.connect(self.start_download); self.cancel_button.clicked.connect(self.cancel_download)
         row.addWidget(self.start_button); row.addWidget(self.cancel_button); l.addLayout(row)
+    def reject(self):
+        if self.worker and self.worker.isRunning():
+            self.cancel_download()
+            return
+        super().reject()
+
     def choose_destination(self):
         p,_=QFileDialog.getSaveFileName(self,"Save ISO",str(Path.home()/"Downloads"),"Images (*.iso *.img);;All files (*)")
         if p:self.destination.setText(p)

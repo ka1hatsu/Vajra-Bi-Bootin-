@@ -10,16 +10,15 @@ class UsbDeviceDialog(QDialog):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setWindowTitle("USB Safety Check")
-        self.resize(760, 520)
+        self.resize(436, 530)
 
         layout = QVBoxLayout(self)
         title = QLabel("Removable USB Detection")
-        title.setStyleSheet("font-size: 24px; font-weight: 700;")
+        title.setObjectName("dialogTitle")
         layout.addWidget(title)
 
         note = QLabel(
-            "Phase 4 is detection-only: Vajra will not write, format, erase, mount, or unmount any drive. "
-            "System disks and read-only devices are blocked from eligibility."
+            "Inspect connected drives. System disks and read-only devices are blocked."
         )
         note.setWordWrap(True)
         layout.addWidget(note)
@@ -83,7 +82,7 @@ class UsbDeviceDialog(QDialog):
         if not device["removable"]:
             reasons.append("Blocked: device is not identified as removable or USB transport.")
         if device["eligible"]:
-            reasons.append("Eligible for a future write-confirmation stage. No write occurs in Phase 4.")
+            reasons.append("Eligible for writing.")
 
         mounts = ", ".join(device["mountpoints"]) or "None"
         self.details.setText(
@@ -102,11 +101,11 @@ class UsbDeviceDialog(QDialog):
         if not device["eligible"]:
             QMessageBox.critical(
                 self, "Device blocked",
-                "Vajra will not allow this device into the future writing workflow."
+                "This device cannot be used as a write target."
             )
             return
         QMessageBox.information(
             self, "Safety check passed",
-            f'{device["path"]} passed Phase 4 eligibility checks.\n\n'
+            f'{device["path"]} passed the eligibility checks.\n\n'
             "No data has been written or erased."
         )

@@ -9,18 +9,18 @@ from vajra.downloads.library import inspect_record
 
 
 class DownloadHistoryDialog(QDialog):
-    flash_requested = Signal(str)
+    flash_requested = Signal(str, str)
     resume_requested = Signal(str, str, str)
 
     def __init__(self,parent=None):
         super().__init__(parent)
         self.setWindowTitle("Download History")
-        self.resize(760,520)
+        self.resize(436, 530)
         self.history=DownloadHistory()
 
         layout=QVBoxLayout(self)
         title=QLabel("Download History")
-        title.setStyleSheet("font-size:24px;font-weight:700;")
+        title.setObjectName("dialogTitle")
         layout.addWidget(title)
 
         self.scroll=QScrollArea()
@@ -65,9 +65,9 @@ class DownloadHistoryDialog(QDialog):
             row.addWidget(details)
 
             actions=QHBoxLayout()
-            recheck=QPushButton("Recheck ISO")
+            recheck=QPushButton("Recheck")
             recheck.clicked.connect(lambda checked=False,r=record:self.recheck_record(r))
-            remove=QPushButton("Remove Entry")
+            remove=QPushButton("Remove")
             remove.clicked.connect(lambda checked=False,r=record:self.remove_record(r))
             actions.addWidget(recheck)
             actions.addWidget(remove)
@@ -82,7 +82,7 @@ class DownloadHistoryDialog(QDialog):
             if record.verified and Path(record.path).is_file():
                 flash=QPushButton("Flash Again")
                 flash.clicked.connect(
-                    lambda checked=False, p=record.path: self.request_flash(p)
+                    lambda checked=False, r=record: self.request_flash(r)
                 )
                 actions.addWidget(flash)
 
@@ -117,10 +117,11 @@ class DownloadHistoryDialog(QDialog):
             "Vajra will reuse the existing .part file.",
         )
 
-    def request_flash(self,path):
+    def request_flash(self, record):
+        path = record.path
         if not Path(path).is_file():
             QMessageBox.warning(self,"Missing image","The ISO file no longer exists.")
             self.refresh()
             return
-        self.flash_requested.emit(path)
+        self.flash_requested.emit(path, record.expected_sha256)
         self.accept()

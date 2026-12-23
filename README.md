@@ -1,16 +1,23 @@
 # Vajra Bi-Bootin
 
 <p align="center">
-  <img src="docs/images/welcome-screen.png"
-       alt="Vajra Bi-Bootin welcome screen"
-       width="850">
+  <img src="docs/images/classic-dialog.png"
+       alt="Vajra Bi-Bootin USB writer with an example drive and ISO"
+       width="436">
 </p>
 
 Vajra Bi-Bootin is a Linux desktop utility that helps people choose a distribution for their hardware, download an official image, verify it, and prepare bootable USB media from one application.
 
-The project started as a hardware-aware distro recommender and gradually grew into a complete download and USB preparation workflow. The recommendation engine is deterministic: hardware compatibility is checked first, then suitable distributions are ranked using the user's intended use and experience level.
+The app opens directly in a compact USB writer. The screenshot shows an example drive and image.
 
+## Create a bootable USB
 
+1. Connect a USB drive and click **Refresh** (F5). Check the device path, model and capacity.
+2. Click **Select** (Ctrl+O) for a local ISO or IMG, or choose **File → Download ISO** (Ctrl+D). Verified downloads return to the same window.
+3. Leave **Image option** on **Auto** to preserve the image layout. To choose a partition scheme, target system or FAT32 volume label, select **Extract ISO to prepared USB**.
+4. Back up the USB drive first. Writing erases its contents. Type `ERASE`, click **Start** and check the confirmation carefully. Changing the target, image or format settings clears confirmation.
+
+Use **Linux → Scan My PC** for hardware recommendations and **Linux → Choose Linux** to browse distributions. **File → Download History** (Ctrl+H) lists previous images. **Tools** includes USB inspection and operation reports (Ctrl+L).
 
 ## What it does
 
@@ -34,7 +41,7 @@ The application currently targets Linux. Some parts of the media preparation pip
 
 ## Requirements
 
-- Python 3.10 or newer
+- Python 3.10 through 3.12
 - Linux
 - PySide6
 - `lsblk` and other standard Linux storage utilities

@@ -8,11 +8,25 @@ def test_verified_file_detects_change(tmp_path):
     p.write_bytes(b"changed")
     assert not x.validate_image_unchanged()
 
-def test_flash_has_digest_guard():
-    t=Path("vajra/ui/flash_dialog.py").read_text()
-    assert 'verified_sha256=""' in t
-    assert "current_digest=sha256_file(p)" in t
-    assert "Verified image changed" in t
+def test_flash_has_digest_guard(window, tmp_path, monkeypatch):
+    from PySide6.QtWidgets import QMessageBox
+    from vajra.ui import flash_dialog
+
+    image = tmp_path / "linux.iso"
+    image.write_bytes(b"original")
+    window.load_image(str(image), sha256_file(image))
+    window.confirm.setText("ERASE")
+    assert window.write.isEnabled()
+    image.write_bytes(b"changed")
+    errors = []
+    monkeypatch.setattr(QMessageBox, "warning", lambda *args: QMessageBox.Yes)
+    monkeypatch.setattr(QMessageBox, "critical", lambda _, title, msg: errors.append(title))
+    monkeypatch.setattr(flash_dialog, "revalidate_target", lambda *args, **kwargs: None)
+    window.start()
+    assert errors == ["Verified image changed"]
+    assert window.worker is None
+    assert not window.write.isEnabled()
+
 
 def test_resolver_digest_signal():
     t=Path("vajra/ui/resolved_download_dialog.py").read_text()

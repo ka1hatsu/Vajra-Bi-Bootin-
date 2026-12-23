@@ -17,12 +17,12 @@ class OperationReportDialog(QDialog):
     def __init__(self,parent=None):
         super().__init__(parent)
         self.setWindowTitle("Flash Operation Reports")
-        self.resize(820,560)
+        self.resize(436, 530)
         self.log=FlashOperationLog()
 
         layout=QVBoxLayout(self)
         title=QLabel("Flash Operation Reports")
-        title.setStyleSheet("font-size:24px;font-weight:700;")
+        title.setObjectName("dialogTitle")
         layout.addWidget(title)
 
         self.scroll=QScrollArea()

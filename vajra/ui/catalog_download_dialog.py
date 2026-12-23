@@ -14,7 +14,7 @@ class CatalogDownloadDialog(QDialog):
         super().__init__(parent)
         self.setStyleSheet(DIALOG_STYLE)
         self.setWindowTitle("Download Linux ISO")
-        self.resize(620, 260)
+        self.resize(436, 222)
         self.entries = [d for d in load_distros() if d.get("id") in RESOLVERS]
         layout = QVBoxLayout(self)
         title = QLabel("Download Linux ISO")
@@ -70,4 +70,5 @@ class CatalogDownloadDialog(QDialog):
         dialog = ResolvedDownloadDialog(distro["id"], architecture, parent=self)
         dialog.image_ready.connect(lambda path: self.image_ready.emit(path))
         dialog.verified_image_ready.connect(lambda path, digest: self.verified_image_ready.emit(path, digest))
-        dialog.exec()
+        if dialog.exec():
+            self.accept()

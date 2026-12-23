@@ -1,6 +1,6 @@
 from vajra.ui.catalog_download_dialog import CatalogDownloadDialog
 from vajra.workflow.image_handoff import ImageHandoff
-from vajra.workflow.session import WorkflowSession, sha256_file
+from vajra.workflow.session import WorkflowSession
 
 
 class RecommendationDownloadFlow:
@@ -22,11 +22,10 @@ class RecommendationDownloadFlow:
             self.parent,
             selected_name=self.selected_name,
         )
-        self.dialog.image_ready.connect(self._ready)
+        self.dialog.verified_image_ready.connect(self._ready)
         self.dialog.exec()
 
-    def _ready(self, path):
-        digest=sha256_file(path)
+    def _ready(self, path, digest):
         self.session.accept_verified_image(path,digest,self.selected_name)
         handoff = ImageHandoff.from_download(path, self.selected_name, verified_sha256=digest)
         self.on_image_ready(handoff)

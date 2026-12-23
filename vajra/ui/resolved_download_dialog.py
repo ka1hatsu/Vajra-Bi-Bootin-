@@ -20,11 +20,12 @@ class ResolvedDownloadDialog(QDialog):
         self.distro_id=distro_id; self.architecture=architecture
         self.resume_destination=resume_destination
         self.images=[]; self.resolver=None; self.worker=None; self.workflow_state="resolving"; self.download_session=None
-        self.setWindowTitle("Resolve Compatible ISO"); self.resize(650,320)
+        self.setWindowTitle("Resolve Compatible ISO"); self.resize(436,240)
         layout=QVBoxLayout(self)
         self.status=QLabel(f"Resolving compatible releases for {architecture}...")
         self.status.setWordWrap(True); layout.addWidget(self.status)
         self.combo=QComboBox(); self.combo.setEnabled(False); layout.addWidget(self.combo)
+        self.combo.setSizeAdjustPolicy(QComboBox.AdjustToMinimumContentsLengthWithIcon)
         self.progress=QProgressBar(); layout.addWidget(self.progress)
         row=QHBoxLayout(); self.download=QPushButton("Download ISO"); self.download.setObjectName("primaryAction"); self.download.setEnabled(False)
         self.cancel=QPushButton("Cancel"); row.addWidget(self.download); row.addWidget(self.cancel); layout.addLayout(row)
@@ -41,7 +42,7 @@ class ResolvedDownloadDialog(QDialog):
         self.progress.setRange(0,100); self.progress.setValue(0); self.images=list(images); self.combo.clear()
         self.cancel.setEnabled(True)
         for image in self.images:
-            self.combo.addItem(f"{image.distro} {image.version} | {image.architecture} | {image.filename}")
+            self.combo.addItem(image.filename)
         if not self.images:
             self.status.setText("No compatible direct ISO was resolved for this distribution and architecture.")
             self.cancel.setText("Close")
@@ -188,6 +189,12 @@ class ResolvedDownloadDialog(QDialog):
             self.cancel.setEnabled(False)
             return
         event.accept()
+
+    def reject(self):
+        if self._active_resolver() or (self.worker and self.worker.isRunning()):
+            self.cancel_or_close()
+            return
+        super().reject()
 
     def cancel_or_close(self):
         if self.worker and self.worker.isRunning():
